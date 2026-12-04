@@ -123,6 +123,18 @@ final class SettingsStore: ObservableObject {
             }
         }
     }
+    /// When a backup last finished without an error (OK or with warnings), scheduled or
+    /// manual. Survives relaunch, unlike the menu's last-run line, and is what App Watchdog
+    /// and the overdue warning read.
+    @Published var lastSuccessfulBackup: Date? {
+        didSet {
+            if let lastSuccessfulBackup {
+                defaults.set(lastSuccessfulBackup, forKey: "lastSuccessfulBackup")
+            } else {
+                defaults.removeObject(forKey: "lastSuccessfulBackup")
+            }
+        }
+    }
     /// Removes `.build` and Xcode build-output folders found by the scan. Off by default.
     @Published var doRemoveBuildFolders: Bool {
         didSet { defaults.set(doRemoveBuildFolders, forKey: "doRemoveBuildFolders") }
@@ -174,6 +186,7 @@ final class SettingsStore: ObservableObject {
         scheduleMinute = defaults.object(forKey: "scheduleMinute") as? Int ?? 0
         scheduleWeekday = defaults.object(forKey: "scheduleWeekday") as? Int ?? 1
         lastScheduledRun = defaults.object(forKey: "lastScheduledRun") as? Date
+        lastSuccessfulBackup = defaults.object(forKey: "lastSuccessfulBackup") as? Date
         doRemoveBuildFolders = defaults.object(forKey: "doRemoveBuildFolders") as? Bool ?? false
         doDevTools = defaults.object(forKey: "doDevTools") as? Bool ?? false
         devArchives = defaults.object(forKey: "devArchives") as? Bool ?? true

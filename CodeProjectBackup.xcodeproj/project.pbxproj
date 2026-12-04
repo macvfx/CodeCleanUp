@@ -12,6 +12,7 @@
 		0B94A36E6D3D93518D2ACD9D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 23847DCA7BCC6AE48E6D9F27 /* Assets.xcassets */; };
 		23EC7B729C05FC26F8B8BEF4 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FA5D59F6048B3892D9DB3F1 /* KeychainService.swift */; };
 		24E536D59FBE7B4D0E98A886 /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B96EE5F7D5AB1067B7AF75D /* ProcessRunner.swift */; };
+		27EB60BA1F94ED2B2C8630A2 /* AppHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC669FB7889E5B9A3FBD4DF /* AppHealth.swift */; };
 		517599C50A676F70389DE79E /* RunManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B7C0C668C399D354D608BCE /* RunManager.swift */; };
 		627BF02997C691F2C4E5A926 /* ReportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3D67B1003710E06DD302F82 /* ReportService.swift */; };
 		76E097A536C87CA4B8AB4688 /* ProjectScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6426FE05F6B46F482DFA6E6 /* ProjectScanner.swift */; };
@@ -55,6 +56,7 @@
 		ACE38EC74D06AF3D622032AD /* GitHubUpdateConfig.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = GitHubUpdateConfig.plist; sourceTree = "<group>"; };
 		B3D67B1003710E06DD302F82 /* ReportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportService.swift; sourceTree = "<group>"; };
 		C24783D78D55F02294FDFCDC /* RunLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunLogView.swift; sourceTree = "<group>"; };
+		CAC669FB7889E5B9A3FBD4DF /* AppHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppHealth.swift; sourceTree = "<group>"; };
 		F6426FE05F6B46F482DFA6E6 /* ProjectScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectScanner.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -124,6 +126,7 @@
 		F5525945F38A9A7244688C55 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				CAC669FB7889E5B9A3FBD4DF /* AppHealth.swift */,
 				0A94E8263137C1FE75DF79DE /* ArchiveService.swift */,
 				23CE96555C89F9BEB81656F1 /* CleanupService.swift */,
 				71A8D9FAD9009D1B21515E3D /* DevToolsCleanupService.swift */,
@@ -223,6 +226,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				27EB60BA1F94ED2B2C8630A2 /* AppHealth.swift in Sources */,
 				B92624293DA5D6E7D7E1A905 /* ArchiveService.swift in Sources */,
 				7D9D9C59FD950DB9A2C4AC8D /* CleanupService.swift in Sources */,
 				CF17CE2808B1332A05DF5D15 /* CodeProjectBackupApp.swift in Sources */,

@@ -83,6 +83,9 @@ struct HelpView: View {
                     "Daily and weekly runs start at the \"Run at\" time, shown in your Mac's 12 or 24-hour style. A line under it spells out the schedule, such as \"Runs every day at 02:00 (2:00 AM).\"",
                     "Scheduled runs never prompt. They use the Keychain or Custom password, so save one first.",
                     "Each run adds a line to the run log and writes a report and CSV.",
+                    "Scheduled runs only happen while the app is open. Turn on Open at Login in Settings, Schedule.",
+                    "Before a scheduled run the app checks the search folder, the archive folder and the saved password. If one is missing, the run is held back and tried again every 15 minutes, and the menu says why.",
+                    "Only one copy of the app runs. A second copy quits at launch; ~/Library/Logs/CodeProjectBackup/app.log says which copy was already running.",
                 ]
             case .troubleshooting:
                 return [

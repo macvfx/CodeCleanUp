@@ -40,7 +40,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppDelegate.current = self
     }
 
+    private static let cleanQuitKey = "lastSessionQuitCleanly"
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // One copy only: two copies would both run the schedule.
+        if let other = SingleInstance.otherInstance() {
+            let where_ = other.bundleURL?.path ?? "unknown path"
+            AppLog.write("Another copy is already running (pid \(other.processIdentifier), \(where_)); this copy at \(Bundle.main.bundlePath) is quitting.")
+            exit(0)
+        }
+
+        let defaults = UserDefaults.standard
+        if defaults.object(forKey: Self.cleanQuitKey) != nil, !defaults.bool(forKey: Self.cleanQuitKey) {
+            AppLog.write("The previous session did not quit normally (crash, force quit or kill).")
+        }
+        defaults.set(false, forKey: Self.cleanQuitKey)
+        AppLog.write("Launched from \(Bundle.main.bundlePath); open at login: \(LaunchAtLogin.status.label); schedule: \(SettingsStore.shared.scheduleMode.rawValue)")
+
         SchedulerService.shared.start()
         updater.checkOnLaunch()
         if CommandLine.arguments.contains("--open-settings") {
@@ -48,6 +64,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 SettingsWindowController.shared.show()
             }
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AppLog.write("Quit normally")
+        UserDefaults.standard.set(true, forKey: Self.cleanQuitKey)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

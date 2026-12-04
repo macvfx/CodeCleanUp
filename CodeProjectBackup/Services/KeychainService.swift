@@ -23,6 +23,19 @@ enum KeychainService {
         return String(data: data, encoding: .utf8)
     }
 
+    /// Whether a password is saved, without reading it (no Keychain prompt).
+    static func hasPassword(account: String) -> Bool {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var item: CFTypeRef?
+        return SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess
+    }
+
     @discardableResult
     static func savePassword(_ password: String, account: String) -> Bool {
         deletePassword(account: account)

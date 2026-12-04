@@ -91,6 +91,10 @@ final class RunManager: ObservableObject {
                 self.lastOutcome = runner.outcome
                 self.lastWarnings = runner.warnings
                 self.lastLogPath = savedPath
+                if kind == .backup, runner.outcome == .ok || runner.outcome == .warnings {
+                    SettingsStore.shared.lastSuccessfulBackup = Date()
+                }
+                HealthMonitor.shared.refresh()
                 if kind == .preview, let preview = runner.previewSummary {
                     self.lastPreview = preview
                     PreviewWindowController.shared.show()

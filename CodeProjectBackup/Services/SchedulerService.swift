@@ -7,6 +7,10 @@ final class SchedulerService: ObservableObject {
     private let settings = SettingsStore.shared
     private let runManager = RunManager.shared
     private var timer: Timer?
+    /// After a scheduled run is held back by a problem, wait this long before checking again.
+    private let blockedRetryInterval: TimeInterval = 15 * 60
+    private var blockedUntil: Date?
+    private var lastBlockedReason: String?
 
     func start() {
         stop()
@@ -26,7 +30,9 @@ final class SchedulerService: ObservableObject {
     }
 
     func checkDue() {
+        HealthMonitor.shared.refresh()
         guard !runManager.isRunning else { return }
+        if let blockedUntil, Date() < blockedUntil { return }
         switch settings.scheduleMode {
         case .manual:
             return
@@ -67,6 +73,26 @@ final class SchedulerService: ObservableObject {
     }
 
     private func trigger() {
+        // Check first: a run that cannot work (search folder gone, archive drive not
+        // connected, no saved password) is held back and retried every 15 minutes, rather
+        // than marked done for this slot. Each new reason is logged once.
+        let blocking = HealthMonitor.shared.blockingProblems
+        if let first = blocking.first {
+            let reason = blocking.map { "\($0.title): \($0.detail)" }.joined(separator: "; ")
+            if reason != lastBlockedReason {
+                AppLog.write("Scheduled backup held back, retrying every 15 minutes. \(reason)")
+                RunLogService.record(start: Date(), end: Date(), status: "SKIPPED", mode: settings.scheduleMode.rawValue,
+                                     details: "Scheduled backup held back: \(first.title)")
+                lastBlockedReason = reason
+            }
+            blockedUntil = Date().addingTimeInterval(blockedRetryInterval)
+            return
+        }
+        if lastBlockedReason != nil {
+            AppLog.write("Scheduled backup no longer held back; running now.")
+        }
+        lastBlockedReason = nil
+        blockedUntil = nil
         settings.lastScheduledRun = Date()
         let config = settings.makeRunConfiguration()
         runManager.run(config: config)

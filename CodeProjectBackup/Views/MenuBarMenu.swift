@@ -3,6 +3,7 @@ import SwiftUI
 struct MenuBarMenu: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var runManager: RunManager
+    @ObservedObject private var health = HealthMonitor.shared
     var onCheckForUpdates: () -> Void
 
     var body: some View {
@@ -14,6 +15,7 @@ struct MenuBarMenu: View {
         }
         .padding(14)
         .frame(width: 380)
+        .onAppear { health.refresh() }
     }
 
     // MARK: - Header
@@ -93,15 +95,23 @@ struct MenuBarMenu: View {
             }
             return Status(title: title, detail: detail, tint: .blue, action: nil)
         }
-        if !FileManager.default.fileExists(atPath: settings.resolvedSearchRoot) {
+        if let problem = health.blockingProblems.first ?? health.problems.first {
             return Status(
-                title: "Search folder not found",
-                detail: settings.searchRoot,
-                tint: .orange,
+                title: problem.title,
+                detail: problem.detail,
+                tint: problem.severity == .blocksRun ? .red : .orange,
                 action: ("Settings", { SettingsWindowController.shared.show() })
             )
         }
         guard let date = runManager.lastRunDate else {
+            if let last = settings.lastSuccessfulBackup {
+                return Status(
+                    title: "Last successful backup: \(last.formatted(.relative(presentation: .named)))",
+                    detail: settings.scheduleMode == .manual ? "No schedule set." : "Schedule: \(settings.scheduleMode.label.lowercased()).",
+                    tint: .green,
+                    action: nil
+                )
+            }
             return Status(
                 title: "No runs yet",
                 detail: "Choose Preview to see what a run would do before you run it.",

@@ -4,6 +4,8 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var runManager: RunManager
+    @ObservedObject private var health = HealthMonitor.shared
+    @State private var launchAtLoginError: String?
 
     enum Pane: String, CaseIterable, Identifiable {
         case folders = "Folders", cleanup = "Cleanup", archive = "Archive", schedule = "Schedule", advanced = "Advanced"
@@ -267,6 +269,56 @@ struct SettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+
+        Section("Keep it running") {
+            Toggle("Open at login", isOn: Binding(
+                get: { health.launchAtLoginEnabled },
+                set: { newValue in
+                    launchAtLoginError = LaunchAtLogin.set(newValue)
+                    health.refresh()
+                }
+            ))
+            Text(health.launchAtLoginStatusText)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if LaunchAtLogin.status == .requiresApproval {
+                Button("Open Login Items Settings") { LaunchAtLogin.openLoginItemsSettings() }
+            }
+            if let launchAtLoginError {
+                Text(launchAtLoginError)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+            Text("Scheduled backups only run while the app is open. Only one copy runs at a time: a second copy quits at launch.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+
+        Section("Checks before each scheduled backup") {
+            if health.problems.isEmpty {
+                Label("Everything a scheduled backup needs is in place.", systemImage: "checkmark.circle")
+                    .foregroundStyle(.green)
+            } else {
+                ForEach(Array(health.problems.enumerated()), id: \.offset) { _, problem in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(problem.title, systemImage: problem.severity == .blocksRun ? "xmark.octagon" : "exclamationmark.triangle")
+                            .foregroundStyle(problem.severity == .blocksRun ? .red : .orange)
+                        Text(problem.detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if let last = settings.lastSuccessfulBackup {
+                Text("Last successful backup: \(last.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Text("A scheduled backup that cannot work (search folder missing, archive folder not connected, no saved password) is held back and tried again every 15 minutes. Each reason is noted once in the run history.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .onAppear { health.refresh() }
     }
 
     @ViewBuilder private var exclusionsSection: some View {

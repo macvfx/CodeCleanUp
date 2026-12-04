@@ -37,6 +37,11 @@ with no terminal needed.
 - **Scheduled runs** — hourly, daily, or weekly. Checks every minute; missed runs
   are caught up after launch/wake. Scheduled runs use the Keychain/Custom password,
   never prompt.
+- **Keeps itself honest** — Open at Login toggle; before each scheduled run it checks the
+  search folder, the archive folder and the saved password, and holds the run back (retrying
+  every 15 minutes) instead of losing it; warns when the last successful backup is overdue;
+  only one copy runs; launches and quits are logged to `~/Library/Logs/CodeProjectBackup/app.log`.
+  If the app keeps reopening after you quit it, see `APP-WATCHDOG.md`.
 - **Reports** — timestamped `alias_folder_YYYY-MM-DD_HH-MM-SS.txt` and `.csv` in
   the report directory (default `~/Desktop`); optional alias and search-root
   folder name are included in the filename

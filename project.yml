@@ -45,8 +45,8 @@ targets:
       properties:
         CFBundleName: Code Project Backup
         CFBundleDisplayName: Code Project Backup
-        CFBundleShortVersionString: "1.2.0"
-        CFBundleVersion: "9"
+        CFBundleShortVersionString: "1.3.0"
+        CFBundleVersion: "10"
         CFBundleIdentifier: com.local.CodeProjectBackup
         CFBundleExecutable: CodeProjectBackup
         CFBundlePackageType: APPL

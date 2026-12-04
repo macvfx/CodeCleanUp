@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.3.0 (build 10, unreleased)
+
+### Features
+- **Open at login** toggle in Settings › Schedule (`SMAppService`). Scheduled backups only
+  run while the app is open, and the app had no way to start itself. It shows whether macOS
+  is waiting for approval, with a button to open Login Items settings.
+- **Checks before each scheduled backup.** Settings › Schedule lists them, and the menu shows
+  the first problem in place of the last-run line:
+  - **Holds the run back (red):** the search folder is missing, the archive folder is
+    missing or read-only (a network or external drive isn't connected), or the password
+    mode has no saved password.
+  - **Warns (orange):** a schedule is set but the app isn't set to open at login, or the
+    last successful backup is overdue (3 hours hourly, 2 days daily, 8 days weekly).
+  - A held-back run isn't marked done. It's retried every 15 minutes and runs as soon as
+    the problem clears. Each new reason is written once to the run history as `SKIPPED`.
+    Before, the slot was marked done when it started, so a run that couldn't work was
+    simply lost until the next day.
+- **Last successful backup is remembered across launches** (`lastSuccessfulBackup`). Before,
+  the menu said "No runs yet" after every relaunch, even with a backup from that morning.
+  Outside tools such as a watchdog can read the same date to confirm backups are happening.
+- **Only one copy runs.** A second copy quits at launch and logs which copy is already
+  running. Two copies would both follow the schedule.
+- **App log** at `~/Library/Logs/CodeProjectBackup/app.log`. It records launches (path,
+  open-at-login state, schedule), normal quits, refused second copies and held-back runs.
+  When a session ends without a normal quit (crash, force quit, kill), the next launch
+  says so, so an unexplained stop leaves evidence.
+
 ## 1.2.0 (build 9, unreleased)
 
 ### Fixes
