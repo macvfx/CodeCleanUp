@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.3.0 (build 10, unreleased)
+## 1.3.0 (build 10)
+
+Release build: universal, Developer ID signed, notarized (submission
+`1496c879-78a9-4ee9-b6ae-f5187f28491c`), stapled, Gatekeeper-accepted. SHA-256
+`f207365a05f0c58c347f1bb2c79f01b009b132ec5210aca045446174a8f8c247`. Built with the shared
+mac-release-kit. Published as a GitHub pre-release.
 
 ### Features
 - **Open at login** toggle in Settings › Schedule (`SMAppService`). Scheduled backups only
